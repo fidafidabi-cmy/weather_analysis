@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <h2 class="logo">MyDashboard</h2>
+
+        <ul>
+            <li><a href="#">Home</a></li>
+            <li><a href="#">Students</a></li>
+            <li><a href="#">Reports</a></li>
+            <li><a href="#">Settings</a></li>
+        </ul>
+     <a href="{{url_for('login')}}"> <button class="logout">Login</button>     </a>
+       
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+
+        <h1>Student Details</h1>
+        <p class="subtitle">Manage and view student records</p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Age</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+s
+                <tbody <h1>Monthly sales dashboad</h1>
+<imag src="{{url_for('static',filename='sales_chart.png')}}"></imag>
+
+                    <tr>
+                        <td>101</td>
+                        <td>John Smith</td>
+                        <td>john@gmail.com</td>
+                        <td>Computer Science</td>
+                        <td>22</td>
+                        <td><span class="active">Active</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>102</td>
+                        <td>Sarah Wilson</td>
+                        <td>sarah@gmail.com</td>
+                        <td>Business</td>
+                        <td>21</td>
+                        <td><span class="active">Active</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>103</td>
+                        <td>David Brown</td>
+                        <td>david@gmail.com</td>
+                        <td>Engineering</td>
+                        <td>24</td>
+                        <td><span class="inactive">Inactive</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>104</td>
+                        <td>Emma Davis</td>
+                        <td>emma@gmail.com</td>
+                        <td>Finance</td>
+                        <td>23</td>
+                        <td><span class="active">Active</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>105</td>
+                        <td>Michael Lee</td>
+                        <td>michael@gmail.com</td>
+                        <td>Computer Science</td>
+                        <td>22</td>
+                        <td><span class="inactive">Inactive</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+
+</body>
+</html>

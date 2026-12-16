@@ -2,7 +2,9 @@ from flask import Flask,render_template,request,redirect,url_for
 app=Flask (__name__)
 
 import sqlite3
+import psycopg2
 
+DATABASE_URL = "postgresql://db1_d1s5_user:kQJ5GOtuUVTPMRsxHB6QyJTW7xpGjeMf@dpg-dcglc6tbedkc73bphiug-a/db1_d1s5"
 
 @app.route("/")
 def home():
@@ -31,12 +33,15 @@ def signup():
     if request.method=="POST":
         email= request.form["abc"]
         password= request.form["pas"]
-        con=sqlite3.connect("demo.db")
-        curs=con.cursor()
-        curs.execute("insert into users(email,password) values(?,?)",(email,password))
-
-        con.commit()
-        con.close()
+        conn = psycopg2.connect(DATABASE_URL)
+        cur = conn.cursor()
+        cur.execute("""
+        INSERT INTO users (email, password)
+        VALUES (%s, %s)
+        """ , (email, password))
+        conn.commit()
+        cur.close()
+        conn.close()
         return redirect(url_for("login"))
     return render_template("signup.html")
 

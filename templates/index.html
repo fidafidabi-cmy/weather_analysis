@@ -1,100 +1,238 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Dashboard</title>
+    <title>Weather Analysis Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Extra styles for the weather page (keeps your style.css untouched) -->
+    <style>
+        .hero {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .search-form input[type="text"] {
+            flex: 1;
+            min-width: 220px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        .search-form input[type="text"]:focus {
+            border-color: #667eea;
+        }
+
+        .search-form button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .search-form button:hover {
+            opacity: 0.9;
+        }
+
+        .section-title {
+            color: #444;
+            margin: 35px 0 15px;
+            font-size: 20px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .card .label {
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .card .value {
+            color: #667eea;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .chart-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .chart-box img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .chart-box .placeholder {
+            color: #888;
+            padding: 40px 0;
+        }
+
+        footer {
+            text-align: center;
+            color: #888;
+            font-size: 13px;
+            padding: 25px 0;
+        }
+    </style>
 </head>
 <body>
 
     <!-- Navbar -->
     <nav class="navbar">
-        <h2 class="logo">MyDashboard</h2>
+        <h2 class="logo">WeatherAnalytics</h2>
 
         <ul>
             <li><a href="#">Home</a></li>
-            <li><a href="#">Students</a></li>
-            <li><a href="#">Reports</a></li>
-            <li><a href="#">Settings</a></li>
+            <li><a href="#forecast">Forecast</a></li>
+            <li><a href="#trends">Trends</a></li>
+            <li><a href="#about">About</a></li>
         </ul>
-     <a href="{{url_for('login')}}"> <button class="logout">Login</button>     </a>
-       
+
+        <a href="{{ url_for('login') }}"><button class="logout">Login</button></a>
     </nav>
 
     <!-- Main Content -->
     <div class="container">
 
-        <h1>Student Details</h1>
-        <p class="subtitle">Manage and view student records</p>
+        <!-- Search -->
+        <section class="hero">
+            <h1>Weather Analysis</h1>
+            <p class="subtitle">Search a city to view current conditions, forecasts and historical trends</p>
+
+            <form class="search-form" method="post" action="">
+                <input type="text" name="city" placeholder="Enter city name (e.g. London)"
+                       value="{{ city or '' }}" required>
+                <button type="submit">Analyze</button>
+            </form>
+        </section>
+
+        <!-- Current conditions -->
+        <h2 class="section-title">
+            Current Conditions{% if city %} &ndash; {{ city }}{% endif %}
+        </h2>
+
+        <div class="cards">
+            <div class="card">
+                <div class="label">Temperature</div>
+                <div class="value">{{ weather.temperature if weather else '--' }}&deg;C</div>
+            </div>
+            <div class="card">
+                <div class="label">Humidity</div>
+                <div class="value">{{ weather.humidity if weather else '--' }}%</div>
+            </div>
+            <div class="card">
+                <div class="label">Wind Speed</div>
+                <div class="value">{{ weather.wind if weather else '--' }} km/h</div>
+            </div>
+            <div class="card">
+                <div class="label">Pressure</div>
+                <div class="value">{{ weather.pressure if weather else '--' }} hPa</div>
+            </div>
+        </div>
+
+        <!-- Chart -->
+        <h2 class="section-title" id="trends">Temperature Trends</h2>
+
+        <div class="chart-box">
+            {% if chart %}
+                <img src="{{ url_for('static', filename=chart) }}" alt="Weather trend chart">
+            {% else %}
+                <img src="{{ url_for('static', filename='weather_chart.png') }}"
+                     alt="Weather trend chart"
+                     onerror="this.outerHTML='<p class=&quot;placeholder&quot;>No chart available yet. Search a city to generate one.</p>'">
+            {% endif %}
+        </div>
+
+        <!-- Forecast table -->
+        <h2 class="section-title" id="forecast">Forecast</h2>
 
         <div class="table-container">
             <table>
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Department</th>
-                        <th>Age</th>
-                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Condition</th>
+                        <th>Min Temp (&deg;C)</th>
+                        <th>Max Temp (&deg;C)</th>
+                        <th>Humidity (%)</th>
+                        <th>Rain Chance</th>
                     </tr>
                 </thead>
-s
-                <tbody <h1>Monthly sales dashboad</h1>
-<imag src="{{url_for('static',filename='sales_chart.png')}}"></imag>
-
-                    <tr>
-                        <td>101</td>
-                        <td>John Smith</td>
-                        <td>john@gmail.com</td>
-                        <td>Computer Science</td>
-                        <td>22</td>
-                        <td><span class="active">Active</span></td>
-                    </tr>
-
-                    <tr>
-                        <td>102</td>
-                        <td>Sarah Wilson</td>
-                        <td>sarah@gmail.com</td>
-                        <td>Business</td>
-                        <td>21</td>
-                        <td><span class="active">Active</span></td>
-                    </tr>
-
-                    <tr>
-                        <td>103</td>
-                        <td>David Brown</td>
-                        <td>david@gmail.com</td>
-                        <td>Engineering</td>
-                        <td>24</td>
-                        <td><span class="inactive">Inactive</span></td>
-                    </tr>
-
-                    <tr>
-                        <td>104</td>
-                        <td>Emma Davis</td>
-                        <td>emma@gmail.com</td>
-                        <td>Finance</td>
-                        <td>23</td>
-                        <td><span class="active">Active</span></td>
-                    </tr>
-
-                    <tr>
-                        <td>105</td>
-                        <td>Michael Lee</td>
-                        <td>michael@gmail.com</td>
-                        <td>Computer Science</td>
-                        <td>22</td>
-                        <td><span class="inactive">Inactive</span></td>
-                    </tr>
+                <tbody>
+                    {% if forecast %}
+                        {% for day in forecast %}
+                        <tr>
+                            <td>{{ day.date }}</td>
+                            <td>{{ day.condition }}</td>
+                            <td>{{ day.min_temp }}</td>
+                            <td>{{ day.max_temp }}</td>
+                            <td>{{ day.humidity }}</td>
+                            <td>
+                                {% if day.rain_chance|int >= 50 %}
+                                    <span class="inactive">{{ day.rain_chance }}%</span>
+                                {% else %}
+                                    <span class="active">{{ day.rain_chance }}%</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align:center; color:#888;">
+                                No data yet. Search for a city above.
+                            </td>
+                        </tr>
+                    {% endif %}
                 </tbody>
             </table>
         </div>
 
+        <!-- About -->
+        <h2 class="section-title" id="about">About</h2>
+        <div class="hero">
+            <p style="text-align:left; color:#666;">
+                WeatherAnalytics collects weather data, analyzes temperature, humidity,
+                wind and pressure patterns, and presents them as simple charts and tables.
+            </p>
+        </div>
+
     </div>
 
+    <footer>&copy; 2026 WeatherAnalytics. All rights reserved.</footer>
 
 </body>
 </html>

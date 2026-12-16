@@ -1,10 +1,11 @@
 from flask import Flask,render_template,request,redirect,url_for
-app=Flask (__name__)
 
+import os
 import sqlite3
 import psycopg2
 
-DATABASE_URL = "postgresql://db1_d1s5_user:kQJ5GOtuUVTPMRsxHB6QyJTW7xpGjeMf@dpg-dcglc6tbedkc73bphiug-a/db1_d1s5"
+DATABASE_URL = os.environ.get("DATABASE_URL")
+app=Flask (__name__)
 
 @app.route("/")
 def home():

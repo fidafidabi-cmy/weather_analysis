@@ -15,9 +15,9 @@ def login():
     if request.method =="POST":
         email = request.form['email']
         password = request.form['pas']
-        con =sqlite3.connect("demo.db")
-        cur = con.cursor()
-        cur.execute("select * from users where email=? and password=?",(email,password))
+        conn = psycopg2.connect(DATABASE_URL)
+        cur = conn.cursor()
+        cur.execute("select * from users where email=%s and password=%s",(email,password))
         users= cur.fetchone()
         if users:
             return render_template("dashboard.html")
